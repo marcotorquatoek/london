@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Londra 2026 v3.2</title>
+<title>Londra 2026 v3.3</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -73,7 +73,7 @@ body.compact main{max-width:560px}
 
 <button id="aifab" onclick="document.getElementById('aip').classList.toggle('open')">✨ Assistente</button>
 <div id="aip">
-  <b>Assistente itinerario</b>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Assistente itinerario</b><button class="btn2" style="padding:2px 9px;font-size:16px" onclick="document.getElementById('aip').classList.remove('open')" aria-label="Chiudi">✕</button></div>
   <div style="color:var(--tx2);font-size:12px;margin:4px 0">Es: "sposta Madame Tussauds alle 14:30" · "aggiungi Sky Garden il 3 gen"</div>
   <textarea id="aitxt" placeholder="Scrivi la modifica…"></textarea>
   <div id="aimsg"></div>
@@ -85,7 +85,7 @@ body.compact main{max-width:560px}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const APP_VER='v3.2';
+const APP_VER='v3.3';
 /* ===== CONFIG SUPABASE (lascia vuoto per usare solo i dati incorporati + localStorage) ===== */
 const SB_URL='https://zdwzombpaixkcryfpkxg.supabase.co';   // es. https://xxxx.supabase.co
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpkd3pvbWJwYWl4a2NyeWZwa3hnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MzczMTAsImV4cCI6MjA5NzMxMzMxMH0.ttAPvk-kV_BWC8RH43eVNXsN6HglLIQhp0rieWwjGPw';   // anon key
@@ -258,6 +258,7 @@ async function undo(){
   DATA=PREV;PREV=null;await save();renderAll();$('aimsg').textContent='↶ Annullato';
 }
 
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('aip').classList.remove('open')});
 (async()=>{
   $('ver').textContent=APP_VER;
   await load();
