@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Londra 2026 v3.1</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#14213d;--tx2:#64708a;--ac:#1d4ed8;--ok:#16a34a;--bd:#e3e8f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+header{background:#0f172a;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:1000}
+header h1{font-size:17px;margin:0;flex:1}
+header small{opacity:.5;font-weight:400;margin-left:6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:7px 12px}
+.btn{background:var(--ac);color:#fff}
+.btn2{background:#e8edf8;color:var(--tx)}
+.hbtn{background:#1e293b;color:#fff}
+.hbtn.on{background:var(--ac)}
+main{max-width:900px;margin:0 auto;padding:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tab{background:#e8edf8;color:var(--tx);white-space:nowrap;flex:0 0 auto}
+.tab.on{background:var(--ac);color:#fff}
+#map{height:320px;border-radius:12px;margin:8px 0;border:1px solid var(--bd)}
+.dayhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.dayhead h2{margin:0;font-size:18px;flex:1}
+.stop{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:6px 0;display:flex;gap:10px;cursor:pointer}
+.stop.sel{border-color:var(--ac);box-shadow:0 0 0 2px #1d4ed833}
+.num{background:var(--ac);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 24px;margin-top:1px}
+.time{font-weight:700;min-width:44px}
+.name{font-weight:600}
+.note{color:var(--tx2);font-size:13px;margin-top:2px}
+.move{color:var(--tx2);font-size:12.5px;margin:2px 0 2px 34px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.move a{color:var(--ac);text-decoration:none}
+.tag{font-size:11px;padding:1px 7px;border-radius:99px;background:#eef2ff;color:#3730a3;margin-left:6px}
+.tag.food{background:#fff7ed;color:#9a3412}
+.tag.home{background:#ecfdf5;color:#166534}
+section.extra{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:12px 0}
+section.extra h3{margin:0 0 8px;font-size:15px}
+.bk{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--bd)}
+.bk:first-of-type{border-top:0}
+.bk.done .bt{text-decoration:line-through;opacity:.5}
+.bk a{color:var(--ac)}
+ul.pl{margin:0;padding-left:18px}
+/* compatta */
+body.compact #map,body.compact .move,body.compact .note,body.compact .tag,body.compact .extra,body.compact .dayhead .btn2{display:none}
+body.compact .stop{padding:5px 10px;margin:3px 0;border-radius:8px}
+body.compact .num{display:none}
+body.compact main{max-width:560px}
+/* AI */
+#aifab{position:fixed;right:16px;bottom:16px;z-index:1100;background:var(--ac);color:#fff;border-radius:99px;padding:12px 16px;box-shadow:0 4px 14px #0004}
+#aip{position:fixed;right:12px;bottom:70px;width:min(380px,calc(100vw - 24px));background:#fff;border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 28px #0003;z-index:1100;display:none;padding:12px}
+#aip.open{display:block}
+#aip textarea{width:100%;height:80px;border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;resize:vertical}
+#aimsg{font-size:13px;color:var(--tx2);margin:6px 0;min-height:18px}
+.row{display:flex;gap:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="icon.svg" width="26" height="26" style="vertical-align:-6px;margin-right:6px;border-radius:6px">Londra 30 dic – 4 gen<small id="ver"></small></h1>
+  <button class="hbtn" id="bcomp" onclick="toggleCompact()">▤ Compatta</button>
+</header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div id="day"></div>
+  <div id="extras"></div>
+</main>
+
+<button id="aifab" onclick="document.getElementById('aip').classList.toggle('open')">✨ Assistente</button>
+<div id="aip">
+  <b>Assistente itinerario</b>
+  <div style="color:var(--tx2);font-size:12px;margin:4px 0">Es: "sposta Madame Tussauds alle 14:30" · "aggiungi Sky Garden il 3 gen"</div>
+  <textarea id="aitxt" placeholder="Scrivi la modifica…"></textarea>
+  <div id="aimsg"></div>
+  <div class="row">
+    <button class="btn" id="aigo" onclick="askAI()">Applica</button>
+    <button class="btn2" onclick="undo()">↶ Annulla</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const APP_VER='v3.1';
+/* ===== CONFIG SUPABASE (lascia vuoto per usare solo i dati incorporati + localStorage) ===== */
+const SB_URL='';   // es. https://xxxx.supabase.co
+const SB_KEY='';   // anon key
+/* ============================================================================================ */
+
+const DEFAULT={
+days:[
+{id:'d1',label:'Mer 30',title:'Arrivo, Notting Hill, Winter Wonderland',stops:[
+ {t:'08:30',n:'Hotel Stansted – check-out',lat:51.886,lng:0.2389,k:'home'},
+ {t:'09:45',n:'Liverpool Street',lat:51.5178,lng:-0.0823,via:'Stansted Express · 50 min'},
+ {t:'10:15',n:'Casa – 98 Old Street (bagagli)',lat:51.5252,lng:-0.0911,k:'home',via:'Moorgate + Northern line · 15 min'},
+ {t:'10:45',n:'ALDI (spesa) – posizione da verificare',lat:51.5265,lng:-0.088,k:'food',note:'Poi pranzo veloce a casa'},
+ {t:'13:00',n:'Notting Hill – Portobello Road Market',lat:51.5158,lng:-0.2057,via:'Northern + Central line · 35 min',note:'The Notting Hill Bookshop'},
+ {t:'15:00',n:'Hyde Park Winter Wonderland',lat:51.5073,lng:-0.1657,via:'Central line a Marble Arch + 15 min a piedi',note:'Chiude alle 22, ultimo ingresso ~21. Cibo caro dentro.'},
+ {t:'19:45',n:'Cena su Edgware Road',lat:51.5199,lng:-0.17,k:'food',note:'Kebab e grill libanesi/turchi'},
+ {t:'21:30',n:'Casa',lat:51.5252,lng:-0.0911,k:'home',via:'Central + Northern line · 35 min'}
+]},
+{id:'d2',label:'Gio 31',title:'Kart, monumenti, Capodanno',stops:[
+ {t:'10:00',n:'Chaos Karts – Arcade Arena London',lat:51.4963,lng:-0.1156,via:'Northern + Jubilee + 15 min a piedi · 40 min',note:'26 Lambeth High St SE1 7SJ (Lambeth North)'},
+ {t:'11:30',n:'London Eye (da fuori)',lat:51.5033,lng:-0.1196,via:'A piedi lungo il fiume'},
+ {t:'11:45',n:'Big Ben, Parlamento, Westminster Abbey',lat:51.5007,lng:-0.1246,via:'A piedi'},
+ {t:'12:30',n:"St James's Park e Buckingham Palace",lat:51.5014,lng:-0.1419,via:'A piedi'},
+ {t:'13:15',n:'Trafalgar Square',lat:51.508,lng:-0.1281,via:'A piedi'},
+ {t:'13:40',n:'Piccadilly Circus',lat:51.51,lng:-0.1347,via:'A piedi'},
+ {t:'13:50',n:'LEGO Store Leicester Square',lat:51.5103,lng:-0.1301,via:'A piedi'},
+ {t:'14:30',n:'Pranzo a Chinatown',lat:51.5118,lng:-0.1318,k:'food',via:'A piedi',note:'Dumplings Legend o Wong Kei (solo contanti)'},
+ {t:'15:30',n:'Covent Garden',lat:51.5117,lng:-0.1226,via:'A piedi',note:'Spuntino: Homeslice o Battersea Pie Station'},
+ {t:'17:15',n:'Casa – cena e riposo',lat:51.5252,lng:-0.0911,k:'home',via:'Elizabeth line da Tottenham Ct Rd a Farringdon + a piedi · 35 min'},
+ {t:'22:30',n:'Primrose Hill – Capodanno',lat:51.5395,lng:-0.1608,via:'Northern line a Camden/Chalk Farm + 10 min · 35 min',note:'Gratis, affollato e freddo. Controllare mezzi notturni su tfl.gov.uk. Alternativa da valutare.'}
+]},
+{id:'d3',label:'Ven 1',title:'British Museum e King\'s Cross',stops:[
+ {t:'10:45',n:'British Museum',lat:51.5194,lng:-0.127,via:'Farringdon → Elizabeth line → Tottenham Ct Rd · 30 min',note:'Gratis, prenotare fascia oraria. Giorno festivo: orari ridotti possibili.'},
+ {t:'13:00',n:'Pranzo da Master Wei (noodles)',lat:51.5226,lng:-0.1229,k:'food',via:'A piedi'},
+ {t:'14:15',n:"King's Cross – Platform 9¾",lat:51.5322,lng:-0.124,via:'Piccadilly line o 15 min a piedi',note:'Foto col tuo telefono gratis'},
+ {t:'15:30',n:'Coal Drops Yard',lat:51.5367,lng:-0.1259,via:'A piedi',note:'Merenda: Happy Face Pizza'},
+ {t:'16:30',n:'Claremont Square (Grimmauld Place)',lat:51.5311,lng:-0.1099,via:'A piedi'},
+ {t:'17:00',n:'Casa – cena',lat:51.5252,lng:-0.0911,k:'home',via:'Angel + Northern line'}
+]},
+{id:'d4',label:'Sab 2',title:'Camden, Madame Tussauds, teatro',stops:[
+ {t:'10:00',n:'Camden Market',lat:51.5416,lng:-0.1465,via:'Northern line diretta · 15 min',note:'Pranzo lì ~12: halloumi fries, Round Falafel, Seto ramen'},
+ {t:'13:30',n:'Madame Tussauds',lat:51.5233,lng:-0.1552,via:'Euston Square → Baker Street · 25 min',note:'Verificare ultimo ingresso'},
+ {t:'16:00',n:'Harry Potter Store – Oxford Street',lat:51.515,lng:-0.142,via:'Jubilee + Elizabeth line · 20 min',note:'134-140 Oxford St, con Burrobirra'},
+ {t:'17:30',n:'Cecil Court (Diagon Alley)',lat:51.511,lng:-0.1285,via:'A piedi',note:'Molti negozi chiudono ~18'},
+ {t:'17:50',n:'Cena a Chinatown',lat:51.5118,lng:-0.1318,k:'food',via:'A piedi',note:'Lanzhou Noodle Bar o Dumplings Legend'},
+ {t:'19:00',n:'Harry Potter and the Cursed Child – Palace Theatre',lat:51.5133,lng:-0.1286,via:'A piedi · arrivare 18:40',note:'Cambridge Circus (non Oxford Street)'},
+ {t:'23:00',n:'Casa',lat:51.5252,lng:-0.0911,k:'home',via:'Elizabeth line a Farringdon + a piedi'}
+]},
+{id:'d5',label:'Dom 3',title:'La City e partenza',stops:[
+ {t:'10:00',n:'Liverpool Street – deposito bagagli',lat:51.5178,lng:-0.0823,via:'Northern line a Moorgate + a piedi',note:'Deposito ufficiale (binario 10) o Stasher'},
+ {t:'10:20',n:"St Paul's Cathedral (da fuori)",lat:51.5138,lng:-0.0984,via:'Central line'},
+ {t:'10:45',n:'Millennium Bridge',lat:51.5095,lng:-0.0985,via:'A piedi'},
+ {t:'11:30',n:'Leadenhall Market',lat:51.5127,lng:-0.0836,via:'A piedi',note:'Porta del Paiolo Magico: 42 Bull\'s Head Passage'},
+ {t:'12:15',n:'Tower Bridge e Tower of London (da fuori)',lat:51.5055,lng:-0.0754,via:'A piedi'},
+ {t:'13:30',n:'Pranzo da Beigel Bake – Brick Lane',lat:51.5249,lng:-0.0717,k:'food',via:'Mezzi/a piedi',note:'Salt beef bagel, aperto 24h'},
+ {t:'14:30',n:'Liverpool Street – ritiro bagagli',lat:51.5178,lng:-0.0823,via:'A piedi'},
+ {t:'15:30',n:'Hotel Stansted',lat:51.886,lng:0.2389,k:'home',via:'Stansted Express · 50 min'}
+]}
+],
+book:[
+ {t:'ETA (×2)',when:'subito',price:'£20 a persona',url:'https://www.gov.uk/eta',done:false},
+ {t:'Stansted Express',when:'30 dic andata, 3 gen ritorno',price:'da £9,90 a tratta (WebDuo in due)',url:'https://stanstedexpress.com/offers/lowest-fares',done:false},
+ {t:'Winter Wonderland',when:'30 dic, fascia 15:00',price:'£0 off-peak / da £5,50 / di punta £8,50',url:'https://hydeparkwinterwonderland.com/tickets-guide/',done:false},
+ {t:'Chaos Karts',when:'31 dic, ore 10:00',price:'da verificare',url:'',done:false},
+ {t:'British Museum',when:'1 gen, 10:30–11:00',price:'gratis',url:'https://www.britishmuseum.org/visit',done:false},
+ {t:'Madame Tussauds',when:'2 gen, 13:30',price:'da verificare (online costa meno)',url:'https://www.madametussauds.com/london/',done:false},
+ {t:'Deposito bagagli (facoltativo)',when:'3 gen',price:'da £1,49 a borsa',url:'https://stasher.com/luggage-storage/london/liverpool-street-station',done:false}
+],
+paid:['Volo','Hotel Stansted (29 dic e 3 gen)','Casa Old Street','Teatro 2 gennaio'],
+free:['Monumenti da fuori','Parchi','Mercati','Negozi Harry Potter','Platform 9¾ (foto col telefono)','LEGO Store','Cecil Court','Leadenhall Market','Primrose Hill']
+};
+
+let DATA=structuredClone(DEFAULT), PREV=null, cur=0, sel=-1, map, layer;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HB=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
+
+async function load(){
+  try{
+    if(SB_URL&&SB_KEY){
+      const r=await fetch(`${SB_URL}/rest/v1/londra_trip?id=eq.1&select=data`,{headers:HB()});
+      const j=await r.json();
+      if(j&&j[0]&&j[0].data&&j[0].data.days){DATA=j[0].data;return;}
+      await save(); return;
+    }
+    const l=localStorage.getItem('londra_data'); if(l)DATA=JSON.parse(l);
+  }catch(e){console.error(e)}
+}
+async function save(){
+  try{localStorage.setItem('londra_data',JSON.stringify(DATA))}catch(e){}
+  if(SB_URL&&SB_KEY){
+    await fetch(`${SB_URL}/rest/v1/londra_trip`,{method:'POST',headers:{...HB(),Prefer:'resolution=merge-duplicates'},
+      body:JSON.stringify({id:1,data:DATA,updated_at:new Date().toISOString()})});
+  }
+}
+
+function dirLink(a,b){return `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=transit`}
+function dayLink(d){
+  const p=d.stops.map(s=>`${s.lat},${s.lng}`);
+  return 'https://www.google.com/maps/dir/'+p.join('/');
+}
+
+function renderTabs(){
+  $('tabs').innerHTML=DATA.days.map((d,i)=>`<button class="tab ${i===cur?'on':''}" onclick="setDay(${i})">${esc(d.label)}</button>`).join('');
+}
+function renderDay(){
+  const d=DATA.days[cur]; if(!d)return;
+  let h=`<div class="dayhead"><h2>${esc(d.label)} – ${esc(d.title)}</h2><a class="btn2" style="padding:7px 12px;border-radius:8px;text-decoration:none;color:inherit" target="_blank" href="${dayLink(d)}">Apri in Google Maps</a></div><div id="map"></div>`;
+  d.stops.forEach((s,i)=>{
+    if(i>0&&s.via)h+=`<div class="move">↳ ${esc(s.via)} · <a target="_blank" href="${dirLink(d.stops[i-1],s)}">percorso</a></div>`;
+    const tag=s.k==='food'?'<span class="tag food">mangiare</span>':s.k==='home'?'<span class="tag home">casa/hotel</span>':'';
+    h+=`<div class="stop ${i===sel?'sel':''}" onclick="pick(${i})"><div class="num">${i+1}</div><div class="time">${esc(s.t)}</div><div><div class="name">${esc(s.n)}${tag}</div>${s.note?`<div class="note">${esc(s.note)}</div>`:''}</div></div>`;
+  });
+  $('day').innerHTML=h;
+  drawMap();
+}
+function drawMap(){
+  if(document.body.classList.contains('compact')||!$('map'))return;
+  if(map){map.remove();map=null}
+  map=L.map('map',{scrollWheelZoom:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const d=DATA.days[cur], pts=[];
+  d.stops.forEach((s,i)=>{
+    pts.push([s.lat,s.lng]);
+    const ic=L.divIcon({className:'',html:`<div style="background:${i===sel?'#dc2626':'#1d4ed8'};color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid #fff;box-shadow:0 1px 4px #0006">${i+1}</div>`,iconSize:[24,24],iconAnchor:[12,12]});
+    L.marker([s.lat,s.lng],{icon:ic}).addTo(map).bindPopup(`<b>${esc(s.t)}</b> ${esc(s.n)}`).on('click',()=>pick(i,true));
+  });
+  L.polyline(pts,{color:'#1d4ed8',weight:3,opacity:.6,dashArray:'6 6'}).addTo(map);
+  map.fitBounds(pts,{padding:[30,30]});
+}
+function renderExtras(){
+  const b=DATA.book.map((x,i)=>`<div class="bk ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="tick(${i},this.checked)"><div class="bt"><b>${esc(x.t)}</b> · ${esc(x.when)} · ${esc(x.price)}${x.url?` · <a target="_blank" href="${esc(x.url)}">link</a>`:''}</div></div>`).join('');
+  $('extras').innerHTML=`<section class="extra"><h3>Da prenotare</h3>${b}</section>
+  <section class="extra"><h3>Già pagato</h3><ul class="pl">${DATA.paid.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+  <section class="extra"><h3>Gratis senza prenotare</h3><ul class="pl">${DATA.free.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+}
+function renderAll(){renderTabs();renderDay();renderExtras()}
+function setDay(i){cur=i;sel=-1;renderTabs();renderDay()}
+function pick(i,fromMap){sel=i;const d=DATA.days[cur];
+  document.querySelectorAll('.stop').forEach((e,k)=>e.classList.toggle('sel',k===i));
+  if(map&&!fromMap)map.setView([d.stops[i].lat,d.stops[i].lng],15);
+  if(map)drawMarkersOnly();
+}
+function drawMarkersOnly(){drawMap()}
+function tick(i,v){DATA.book[i].done=v;save();renderExtras()}
+function toggleCompact(){
+  const on=document.body.classList.toggle('compact');
+  $('bcomp').classList.toggle('on',on);
+  $('bcomp').textContent=on?'▦ Completa':'▤ Compatta';
+  try{localStorage.setItem('londra_compact',on?'1':'0')}catch(e){}
+  if(!on)drawMap();
+}
+
+async function askAI(){
+  const msg=$('aitxt').value.trim(); if(!msg)return;
+  if(!SB_URL||!SB_KEY){$('aimsg').textContent='Assistente non attivo: configura Supabase (vedi istruzioni).';return}
+  $('aigo').disabled=true;$('aimsg').textContent='Sto elaborando…';
+  try{
+    const r=await fetch(`${SB_URL}/functions/v1/londra-ai`,{method:'POST',headers:HB(),body:JSON.stringify({message:msg,data:DATA})});
+    const j=await r.json();
+    if(!r.ok||!j.data)throw new Error(j.error||'Errore');
+    PREV=structuredClone(DATA);DATA=j.data;
+    if(cur>=DATA.days.length)cur=0;
+    await save();renderAll();
+    $('aimsg').textContent='✓ '+(j.summary||'Modifica applicata');$('aitxt').value='';
+  }catch(e){$('aimsg').textContent='Errore: '+e.message}
+  $('aigo').disabled=false;
+}
+async function undo(){
+  if(!PREV){$('aimsg').textContent='Niente da annullare';return}
+  DATA=PREV;PREV=null;await save();renderAll();$('aimsg').textContent='↶ Annullato';
+}
+
+(async()=>{
+  $('ver').textContent=APP_VER;
+  await load();
+  try{if(localStorage.getItem('londra_compact')==='1'){document.body.classList.add('compact');$('bcomp').classList.add('on');$('bcomp').textContent='▦ Completa'}}catch(e){}
+  renderAll();
+})();
+</script>
+</body>
+</html>
