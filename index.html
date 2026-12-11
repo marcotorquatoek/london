@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Londra 2026 v3.3</title>
+<title>Londra 2026 v3.4</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -85,7 +85,7 @@ body.compact main{max-width:560px}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const APP_VER='v3.3';
+const APP_VER='v3.4';
 /* ===== CONFIG SUPABASE (lascia vuoto per usare solo i dati incorporati + localStorage) ===== */
 const SB_URL='https://zdwzombpaixkcryfpkxg.supabase.co';   // es. https://xxxx.supabase.co
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpkd3pvbWJwYWl4a2NyeWZwa3hnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MzczMTAsImV4cCI6MjA5NzMxMzMxMH0.ttAPvk-kV_BWC8RH43eVNXsN6HglLIQhp0rieWwjGPw';   // anon key
@@ -116,13 +116,17 @@ days:[
  {t:'17:15',n:'Casa – cena e riposo',lat:51.5252,lng:-0.0911,k:'home',via:'Elizabeth line da Tottenham Ct Rd a Farringdon + a piedi · 35 min'},
  {t:'22:30',n:'Primrose Hill – Capodanno',lat:51.5395,lng:-0.1608,via:'Northern line a Camden/Chalk Farm + 10 min · 35 min',note:'Gratis, affollato e freddo. Controllare mezzi notturni su tfl.gov.uk. Alternativa da valutare.'}
 ]},
-{id:'d3',label:'Ven 1',title:'British Museum e King\'s Cross',stops:[
- {t:'10:45',n:'British Museum',lat:51.5194,lng:-0.127,via:'Farringdon → Elizabeth line → Tottenham Ct Rd · 30 min',note:'Gratis, prenotare fascia oraria. Giorno festivo: orari ridotti possibili.'},
- {t:'13:00',n:'Pranzo da Master Wei (noodles)',lat:51.5226,lng:-0.1229,k:'food',via:'A piedi'},
+{id:'d3',label:'Ven 1',title:'Natural History Museum, King\'s Cross, battello',stops:[
+ {t:'10:00',n:'Casa – partenza',lat:51.5252,lng:-0.0911,k:'home'},
+ {t:'10:30',n:'Natural History Museum',lat:51.4967,lng:-0.1764,via:'Barbican → Circle line fino a South Kensington · 30 min',note:'Gratis, aperto 10:00–17:50. Prenotare la fascia oraria. Giorno festivo: verificare orari.'},
+ {t:'13:15',n:'Pranzo da Master Wei (noodles)',lat:51.5226,lng:-0.1229,k:'food',via:'Piccadilly line diretta South Kensington → Russell Square · 20 min'},
  {t:'14:15',n:"King's Cross – Platform 9¾",lat:51.5322,lng:-0.124,via:'Piccadilly line o 15 min a piedi',note:'Foto col tuo telefono gratis'},
  {t:'15:30',n:'Coal Drops Yard',lat:51.5367,lng:-0.1259,via:'A piedi',note:'Merenda: Happy Face Pizza'},
  {t:'16:30',n:'Claremont Square (Grimmauld Place)',lat:51.5311,lng:-0.1099,via:'A piedi'},
- {t:'17:00',n:'Casa – cena',lat:51.5252,lng:-0.0911,k:'home',via:'Angel + Northern line'}
+ {t:'17:00',n:'Casa – cena',lat:51.5252,lng:-0.0911,k:'home',via:'Angel + Northern line'},
+ {t:'19:30',n:'Battello notturno – London Bridge City Pier',lat:51.5063,lng:-0.0838,via:'Northern line diretta Old Street → London Bridge + 5 min a piedi · 15 min',note:'Uber Boat (Thames Clippers) verso est: passa sotto Tower Bridge illuminato. Paghi con la carta contactless, sedersi sul ponte esterno dietro. Controllare orari festivi.'},
+ {t:'19:55',n:'Canary Wharf Pier',lat:51.5055,lng:-0.0283,via:'Uber Boat · ~20 min'},
+ {t:'20:30',n:'Casa',lat:51.5252,lng:-0.0911,k:'home',via:'Elizabeth line Canary Wharf → Farringdon + a piedi · 25 min'}
 ]},
 {id:'d4',label:'Sab 2',title:'Camden, Madame Tussauds, teatro',stops:[
  {t:'10:00',n:'Camden Market',lat:51.5416,lng:-0.1465,via:'Northern line diretta · 15 min',note:'Pranzo lì ~12: halloumi fries, Round Falafel, Seto ramen'},
@@ -149,7 +153,7 @@ book:[
  {t:'Stansted Express',when:'30 dic andata, 3 gen ritorno',price:'da £9,90 a tratta (WebDuo in due)',url:'https://stanstedexpress.com/offers/lowest-fares',done:false},
  {t:'Winter Wonderland',when:'30 dic, fascia 15:00',price:'£0 off-peak / da £5,50 / di punta £8,50',url:'https://hydeparkwinterwonderland.com/tickets-guide/',done:false},
  {t:'Chaos Karts',when:'31 dic, ore 10:00',price:'da verificare',url:'',done:false},
- {t:'British Museum',when:'1 gen, 10:30–11:00',price:'gratis',url:'https://www.britishmuseum.org/visit',done:false},
+ {t:'Natural History Museum',when:'1 gen, fascia 10:30',price:'gratis',url:'https://www.nhm.ac.uk/visit.html',done:false},
  {t:'Madame Tussauds',when:'2 gen, 13:30',price:'da verificare (online costa meno)',url:'https://www.madametussauds.com/london/',done:false},
  {t:'Deposito bagagli (facoltativo)',when:'3 gen',price:'da £1,49 a borsa',url:'https://stasher.com/luggage-storage/london/liverpool-street-station',done:false}
 ],
